@@ -3,7 +3,7 @@ Contributors: mirceatm
 Donate link: https://paypal.me/mirceatm
 Tags: contact, form, library, file, upload
 Requires at least: 4.9
-Tested up to: 6.9.4
+Tested up to: 7.0
 Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -92,7 +92,8 @@ After that check Media Library for uploaded files.
 
 == Screenshots ==
 
-1. screenshot-1.jpg
+1. Settings tab — per-form control (save toggle, custom folder, rename pattern per form), global options, and developer hooks info. Pro features shown as locked preview.
+2. Upload Log tab (Pro) — every CF7 file upload listed with form name, field, date, file size, and a direct view/download link.
 
 == Pro Version ==
 
