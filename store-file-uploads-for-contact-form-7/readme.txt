@@ -3,8 +3,8 @@ Contributors: mirceatm
 Donate link: https://paypal.me/mirceatm
 Tags: contact, form, library, file, upload
 Requires at least: 4.9
-Tested up to: 7.0
-Stable tag: 1.3.0
+Tested up to: 7.2
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,16 +92,14 @@ After that check Media Library for uploaded files.
 
 == Screenshots ==
 
-1. Settings tab — per-form control (save toggle, custom folder, rename pattern per form), global options, and developer hooks info. Pro features shown as locked preview.
-2. Upload Log tab (Pro) — every CF7 file upload listed with form name, field, date, file size, and a direct view/download link.
+1. screenshot-1.jpg
 
 == Pro Version ==
 
-Need more? The **Pro version** adds 13 features:
+Need more? The **Pro version** adds 12 features:
 
 * Per-form control — choose which forms save files, set custom folder and rename pattern per form
 * Auto-rename — rename files using patterns like `{name}-{date}.{ext}` from other CF7 fields
-* Unique filenames — automatically avoid overwriting files with the same name
 * Custom upload folder — save files to a specific subfolder per form
 * File URL in email — replace `[file]` mail tag with a clickable link instead of an attachment
 * Skip-mail compatibility — save files even when CF7's `skip_mail: on` is set
@@ -116,6 +114,12 @@ Need more? The **Pro version** adds 13 features:
 [Get Pro &rarr;](https://namir.ro/downloads/store-file-uploads-for-contact-form-7-pro/)
 
 == Changelog ==
+
+= 1.3.1 =
+
+* Fixed: an upload no longer overwrites an existing file with the same name, a number is added to the file name instead
+* Fixed: no Media Library entry is created when the file could not be copied
+* Fixed: PHP warnings when saving to Media Library is skipped; `nmr_create_attachment_id_generated` now receives 0 in that case
 
 = 1.3.0 =
 

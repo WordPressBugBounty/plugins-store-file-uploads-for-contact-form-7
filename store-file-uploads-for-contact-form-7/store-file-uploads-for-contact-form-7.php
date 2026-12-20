@@ -6,8 +6,14 @@ Description: Store all files uploded trough Contact Form 7 in your Media Library
 Author: Mircea N.
 Text Domain: nmr-store-cf7-uploads
 Domain Path: /languages/
-Version: 1.3.0
+Version: 1.3.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 add_action('plugins_loaded', function () {
     if (!class_exists('WPCF7')) {
@@ -26,9 +32,22 @@ function nmr_create_attachment($filename)
     $filetype = wp_check_filetype(basename($filename), null);
     $wp_upload_dir = wp_upload_dir();
 
-    $attachFileName = $wp_upload_dir['path'] . '/' . basename($filename);
+    $dir = $wp_upload_dir['path'];
+    $attachFileName = $dir . '/' . wp_unique_filename($dir, basename($filename));
     $attachFileName = apply_filters('nmr_create_attachment_file_name', $attachFileName);
-    copy($filename, $attachFileName);
+
+    // A filter callback may have returned a path that already exists: never overwrite it.
+    if (file_exists($attachFileName)) {
+        $dir = dirname($attachFileName);
+        $attachFileName = $dir . '/' . wp_unique_filename($dir, basename($attachFileName));
+    }
+
+    if (!copy($filename, $attachFileName)) {
+        return false;
+    }
+
+    $attach_id = 0;
+    $attach_data = array();
 
     $skip_save_to_media_library = false;
     $skip_save_to_media_library = apply_filters('nmr_should_skip_save_attachment_to_media_library', $skip_save_to_media_library);
@@ -148,7 +167,7 @@ function nmr_sfucf7_render_upsell_page(): void
     echo '<nav class="nav-tab-wrapper">';
     foreach ($tabs as $slug => $label) {
         $active = $tab === $slug ? ' nav-tab-active' : '';
-        printf('<a href="%s" class="nav-tab%s">%s</a>', esc_url($base_url . '&tab=' . $slug), $active, esc_html($label));
+        printf('<a href="%s" class="nav-tab%s">%s</a>', esc_url($base_url . '&tab=' . $slug), esc_attr($active), esc_html($label));
     }
     echo '</nav>';
 
@@ -164,6 +183,29 @@ function nmr_sfucf7_render_upsell_page(): void
     }
 
     echo '</div>';
+}
+
+// HTML allowed in the preview controls of the upsell page
+function nmr_sfucf7_upsell_allowed_html(): array
+{
+    return [
+        'a'     => ['href' => true, 'target' => true],
+        'br'    => [],
+        'code'  => [],
+        'input' => [
+            'type'     => true,
+            'value'    => true,
+            'class'    => true,
+            'style'    => true,
+            'min'      => true,
+            'max'      => true,
+            'checked'  => true,
+            'disabled' => true,
+        ],
+        'label' => [],
+        'p'     => ['class' => true],
+        'span'  => ['style' => true],
+    ];
 }
 
 function nmr_sfucf7_upsell_settings_tab(string $pro_url): void
@@ -221,10 +263,6 @@ function nmr_sfucf7_upsell_settings_tab(string $pro_url): void
              <p class="description">Tokens: <code>{ext}</code> <code>{date}</code> <code>{timestamp}</code> <code>{filename}</code> and any CF7 field name e.g. <code>{your-name}</code>. Per-form pattern overrides this.</p>',
         ],
         [
-            'Unique filenames',
-            '<label><input type="checkbox" disabled checked> Append a number suffix when a file with the same name already exists</label>',
-        ],
-        [
             'Admin notification',
             '<label><input type="checkbox" disabled checked> Send an email when a file is uploaded</label><br><br>
              <input type="email" disabled value="' . esc_attr(get_option('admin_email')) . '" class="regular-text">
@@ -238,7 +276,7 @@ function nmr_sfucf7_upsell_settings_tab(string $pro_url): void
     ];
 
     foreach ($rows as [$label, $control]) {
-        echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . $control . '</td></tr>';
+        echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . wp_kses($control, nmr_sfucf7_upsell_allowed_html()) . '</td></tr>';
     }
 
     echo '</table>';
@@ -350,7 +388,7 @@ function nmr_sfucf7_upsell_advanced_tab(string $pro_url): void
     ];
 
     foreach ($rows as [$label, $control]) {
-        echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . $control . '</td></tr>';
+        echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . wp_kses($control, nmr_sfucf7_upsell_allowed_html()) . '</td></tr>';
     }
 
     echo '</table>';
